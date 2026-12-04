@@ -1,0 +1,474 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens. Light "Field" (public pages, optional), dark "Night Shed" (default). ── */
+:root {
+  --background: #f6f5f2;
+  --surface: #ffffff;
+  --surface-muted: #f1f0ec;
+  --foreground: #16161a;
+  --muted-foreground: #6b6b76;
+  --border: #e7e5df;
+  --ring: var(--primary);
+  --sidebar: #121214;
+  --sidebar-foreground: #c9c9d1;
+  --sidebar-muted: #1d1d21;
+  --sidebar-line: rgb(255 255 255 / 0.06);
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgb(16 16 20 / 0.04), 0 4px 16px rgb(16 16 20 / 0.04);
+  --shadow-lg: 0 2px 4px rgb(16 16 20 / 0.04), 0 12px 32px -8px rgb(16 16 20 / 0.12);
+  /* Panels: light from above instead of a drop shadow (Night Shed); none on light. */
+  --panel-light: rgb(255 255 255 / 0);
+
+  /* Chart categories: fixed order, checked for colour-blind separation on this surface. */
+  --chart-1: #ff3b1f;
+  --chart-2: #0284c7;
+  --chart-3: #059669;
+  --chart-4: #7c3aed;
+  --chart-5: #d97706;
+  --chart-6: #db2777;
+  --chart-other: #94a3b8;
+
+  /* The only z-index values of the portal. Floating lists are above modals on purpose. */
+  --z-cell: 1;
+  --z-sticky: 1100;
+  --z-modal: 1300;
+  --z-popover: 1400;
+  --z-toast: 1500;
+
+  --primary: #ff3b1f;
+  --primary-2: #ff7a1a;
+  --primary-foreground: #ffffff;
+  --primary-soft: color-mix(in srgb, var(--primary) 9%, white);
+
+  --row-height: 48px;
+  --pad: 1.25rem;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Urbanist', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Shapes of parts whose API is not built yet. */
+  --ghost: color-mix(in srgb, var(--muted-foreground) 14%, transparent);
+  --ghost-strong: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+}
+
+.dark {
+  --background: #0b0b0d;
+  --surface: #141417;
+  --surface-muted: #1c1c21;
+  --foreground: #f4f3f1;
+  --muted-foreground: #9b9aa6;
+  --border: #25252b;
+  --sidebar: #08080a;
+  --sidebar-foreground: #b9b9c3;
+  --sidebar-muted: #17171b;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f04438;
+  --info: #3b82f6;
+  --primary-soft: color-mix(in srgb, var(--primary) 16%, transparent);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px -8px rgb(0 0 0 / 0.5);
+  --panel-light: rgb(255 255 255 / 0.03);
+  --chart-1: #ff5a3d;
+  --chart-2: #0ea5e9;
+  --chart-3: #10b981;
+  --chart-4: #8b5cf6;
+  --chart-5: #d97706;
+  --chart-6: #ec4899;
+  --chart-other: #64748b;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --radius-card: var(--radius);
+  --shadow-card: var(--shadow);
+  --shadow-card-lg: var(--shadow-lg);
+}
+
+/* ── Base ── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* No rubber-band bounce at the page edges. Inner scrollers (tables) keep default
+     chaining so the wheel passes through to the page when they can't scroll. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  /* Smooth theme switch: only colour properties animate (cheap, no layout work). */
+  body,
+  .theme-fade {
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Dark layer behind drawers and dialogs. */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    background: rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(2px);
+  }
+  .overlay[data-state='open'] {
+    animation: fade-in 0.2s ease;
+  }
+  .overlay[data-state='closed'] {
+    animation: fade-out 0.15s ease;
+  }
+
+  /* Small controls keep their look; the area that takes a tap is at least 44 px. */
+  .touch-target {
+    position: relative;
+  }
+  @media (pointer: coarse) {
+    .touch-target::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Newer rows are on their way (the old ones stay usable). */
+  .refresh-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 2px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+  .refresh-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: var(--primary);
+    animation: refresh-slide 1s ease-in-out infinite;
+  }
+}
+
+@keyframes refresh-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes slide-out-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Thin, themed scrollbars + momentum scrolling. */
+.scroll-area {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
+}
+.scroll-area::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+  border-radius: 999px;
+}
+
+/* Still scrollable, scrollbar not drawn (sidebar). */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ink sidebar, a touch lighter at the top. */
+.bg-sidebar-ink {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sidebar) 94%, white) 0%,
+    var(--sidebar) 40%
+  );
+}
+
+/* Lift on hover for summary cards (numbers, charts). */
+.card-hover {
+  /* Ease-out with a long tail: quick to start, settles softly. */
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease,
+    background-color 0.25s ease;
+}
+@media (hover: hover) {
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.bg-flame {
+  background-image: linear-gradient(180deg, var(--primary) 0%, var(--primary-2) 140%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Keyframes used by overlays ── */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes slide-out-right {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes slide-out-left {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Login hero logo: gentle float (GPU transform only). */
+@keyframes logo-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Sign-in: the mascot picture drifts inside the big FarmX letters, and a light sweeps across them. */
+@keyframes farmx-pan {
+  0% {
+    background-position: 0% 12%;
+  }
+  100% {
+    background-position: 100% 78%;
+  }
+}
+@keyframes farmx-shine {
+  0% {
+    background-position: 160% 0;
+  }
+  55%,
+  100% {
+    background-position: -60% 0;
+  }
+}
+.farmx-word {
+  position: relative;
+  background-size: 135% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: farmx-pan 14s ease-in-out infinite alternate;
+  filter: drop-shadow(0 14px 40px rgb(255 90 31 / 0.35));
+}
+.farmx-word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.6) 50%, transparent 62%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: farmx-shine 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .farmx-word,
+  .farmx-word::after {
+    animation: none;
+  }
+}
+
+@layer components {
+  /* Text inputs outside the Input component (same look everywhere). */
+  .field-input {
+    height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    color: var(--foreground);
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .field-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+  .field-input[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .field-input::placeholder {
+    color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+  }
+
+  @media (pointer: coarse) {
+    .field-input {
+      min-height: 44px;
+    }
+  }
+
+  /* Form columns follow the width of the form, not of the window: 1 on phones, 2, then 3. */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+}
+
+@layer components {
+  /* Night Shed panel: a 3 % top light on the surface, a hairline border, no drop shadow. */
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background:
+      linear-gradient(180deg, var(--panel-light) 0%, transparent 45%),
+      var(--surface);
+  }
+  :root:not(.dark) .panel {
+    box-shadow: var(--shadow);
+  }
+
+  /* Shape of a part whose API is not built yet: drawn, never filled with numbers. */
+  .ghost {
+    background: var(--ghost);
+    border-radius: 6px;
+  }
+  .ghost-line {
+    border: 1.5px dashed var(--ghost-strong);
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Soft flame glow behind the sign-in brand panel. */
+.glow-flame {
+  background:
+    radial-gradient(60% 50% at 20% 10%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 90% 90%, color-mix(in srgb, var(--primary-2) 18%, transparent), transparent 70%),
+    #0a0a0c;
+}
